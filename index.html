@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1020">
+    <meta name="description" content="Classify colour images with a trained CIFAR-10 neural network.">
+    <title>CIFAR-10 AI Studio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="page-glow page-glow--violet"></div>
+    <div class="page-glow page-glow--cyan"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="CIFAR-10 AI Studio home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z" stroke="currentColor" stroke-width="1.7"/>
+              <path d="m16 9 6 3.5v7L16 23l-6-3.5v-7L16 9Z" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M16 9v14m6-10.5-12 7m12 0-12-7" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </span>
+          <span class="brand-name">CIFAR<span>-10</span> <b>AI Studio</b></span>
+        </a>
+        <div class="topbar-status"><span class="status-pulse"></span> MODEL READY</div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="eyebrow"><span class="eyebrow-line"></span> COMPUTER VISION · TEN CLASSES</div>
+          <h1>See what your image <span>could be.</span></h1>
+          <p>Intelligent Colour Image Classification</p>
+        </section>
+
+        <section class="stats-grid" aria-label="Prediction statistics">
+          <article class="stat-card">
+            <div class="stat-icon stat-icon--violet" aria-hidden="true">↗</div>
+            <div><span class="stat-label">TOTAL PREDICTIONS</span><strong id="totalPredictions">0</strong></div>
+            <span class="stat-foot">this session</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon stat-icon--cyan" aria-hidden="true">◈</div>
+            <div><span class="stat-label">LAST PREDICTION</span><strong class="stat-category" id="lastCategory">—</strong></div>
+            <span class="stat-foot">most recent</span>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon stat-icon--green" aria-hidden="true">％</div>
+            <div><span class="stat-label">AVERAGE CONFIDENCE</span><strong id="averageConfidence">—</strong></div>
+            <span class="stat-foot">across predictions</span>
+          </article>
+        </section>
+
+        <section class="workspace-grid" aria-label="Image classification">
+          <article class="panel upload-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">01 / INPUT</span>
+                <h2>Upload an image</h2>
+              </div>
+              <span class="step-badge">RGB · 32 × 32</span>
+            </div>
+
+            <label class="dropzone" id="dropzone" for="imageInput">
+              <input id="imageInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M24 31V10m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M11 28v8a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="drop-title">Drop your image here</span>
+              <span class="drop-subtitle">or browse files from your device</span>
+              <span class="browse-button">Browse files <span aria-hidden="true">↗</span></span>
+              <span class="file-hint">JPG, JPEG, PNG <i></i> UP TO 5 MB</span>
+            </label>
+
+            <div class="preview-card" id="uploadPreview" hidden>
+              <div class="preview-image-wrap">
+                <img id="previewImage" alt="Selected image preview">
+                <button class="remove-image" id="removeImage" type="button" aria-label="Remove selected image">×</button>
+              </div>
+              <div class="preview-meta">
+                <span class="preview-file-icon" aria-hidden="true">IMG</span>
+                <span class="preview-file-name" id="fileName"></span>
+                <span class="preview-file-status">READY</span>
+              </div>
+            </div>
+
+            <button class="button button-primary predict-button" id="predictButton" type="button" disabled>
+              <span class="button-spinner" aria-hidden="true"></span>
+              <span class="button-label">Predict image</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="privacy-note"><span aria-hidden="true">⌑</span> Your image is processed securely and never stored on our servers.</p>
+          </article>
+
+          <article class="panel result-panel" aria-live="polite">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">02 / OUTPUT</span>
+                <h2>Prediction result</h2>
+              </div>
+              <span class="live-badge"><span></span> LIVE ANALYSIS</span>
+            </div>
+
+            <div class="result-empty" id="resultEmpty">
+              <div class="empty-art" aria-hidden="true">
+                <span class="empty-orbit empty-orbit--one"></span>
+                <span class="empty-orbit empty-orbit--two"></span>
+                <span class="empty-core">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <rect x="7" y="7" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="m10 34 10-10 6 6 4-4 8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <h3>Your prediction will appear here.</h3>
+              <p>Upload an image and let the model take a look.</p>
+              <div class="empty-chips"><span>10 categories</span><span>AI powered</span><span>Instant results</span></div>
+            </div>
+
+            <div class="result-content" id="resultContent" hidden>
+              <div class="prediction-visual">
+                <img id="resultImage" alt="Image that was classified">
+                <span class="prediction-check" aria-label="Prediction complete">✓</span>
+              </div>
+              <div class="prediction-copy">
+                <span class="result-label">PREDICTED CATEGORY</span>
+                <h3 id="predictedCategory">—</h3>
+                <div class="result-index">CLASS INDEX <b id="classIndex">—</b></div>
+                <div class="confidence-row"><span>MODEL CONFIDENCE</span><strong id="confidenceValue">—</strong></div>
+                <div class="confidence-track"><span id="confidenceBar"></span></div>
+              </div>
+            </div>
+
+            <div class="loading-state" id="loadingState" hidden>
+              <span class="loading-orb"></span>
+              <strong>AI is analysing your image...</strong>
+              <span>Reading colour patterns and visual features</span>
+            </div>
+
+            <button class="text-button clear-current" id="clearCurrent" type="button">
+              <span aria-hidden="true">↺</span> Clear current prediction
+            </button>
+          </article>
+        </section>
+
+        <section class="details-grid">
+          <article class="panel probability-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">MODEL BREAKDOWN</span>
+                <h2>Probability distribution</h2>
+              </div>
+              <span class="panel-caption">ALL 10 CLASSES</span>
+            </div>
+            <div class="probability-list" id="probabilityList"></div>
+          </article>
+
+          <article class="panel history-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="section-kicker">YOUR SESSION</span>
+                <h2>Recent predictions</h2>
+              </div>
+              <button class="text-button clear-history" id="clearHistory" type="button" hidden>Clear history</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span><span class="footer-dot"></span> CIFAR-10 AI STUDIO</span>
+        <span>CLASSIFYING WITH A LITTLE MORE CLARITY.</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+  </body>
+</html>
